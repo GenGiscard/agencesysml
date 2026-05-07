@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agence des Inventions Impossibles — Apprendre le SysML</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Special+Elite&family=Kalam:wght@400;700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   AGENCE DES INVENTIONS IMPOSSIBLES
+   Jeu pédagogique SysML — Cycle 4
+   ============================================================ */
+
+:root {
+  --paper:       #f4e9d0;
+  --paper-dark:  #e2d3b0;
+  --ink:         #2a1d16;
+  --ink-soft:    #4a382c;
+  --cork:        #3a2a1e;
+  --cork-deep:   #241710;
+  --accent:      #ff3d3d;
+  --accent-alt:  #ffcc2a;
+  --stamp:       #c23a2a;
+  --success:     #4caf50;
+  --mint:        #8dd3bb;
+  --sticker-pink:#ffb3c1;
+  --sticker-blue:#a9d6e5;
+  --shadow:      0 6px 0 rgba(0,0,0,.18), 0 14px 40px rgba(0,0,0,.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+  font-family: 'Kalam', cursive;
+  color: var(--ink);
+  background: var(--cork-deep);
+}
+
+/* Cork board background with subtle noise */
+body {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,204,42,.06), transparent 40%),
+    radial-gradient(ellipse at 80% 90%, rgba(255,61,61,.08), transparent 40%),
+    repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+    linear-gradient(135deg, #3a2a1e 0%, #2a1810 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* ============================================================
+   GLOBAL LAYOUT
+   ============================================================ */
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.6s ease-out;
+}
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shared paper card */
+.paper {
+  background: var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 28px),
+    radial-gradient(ellipse at top left, rgba(255,255,255,0.4), transparent 60%);
+  padding: 40px;
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 3% 4%, rgba(0,0,0,0.06) 1px, transparent 2px),
+    radial-gradient(circle at 97% 96%, rgba(0,0,0,0.05) 1px, transparent 2px),
+    radial-gradient(circle at 10% 90%, rgba(0,0,0,0.04) 1px, transparent 2px);
+  background-size: 180px 180px, 200px 200px, 160px 160px;
+  pointer-events: none;
+  opacity: .5;
+}
+
+/* Washi tape decoration */
+.tape {
+  position: absolute;
+  background: rgba(255, 204, 42, 0.7);
+  background-image: repeating-linear-gradient(
+    45deg, rgba(255,255,255,.3) 0 4px, transparent 4px 10px
+  );
+  width: 130px;
+  height: 28px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.15);
+}
+.tape.tl { top: -12px; left: 30px; transform: rotate(-4deg); }
+.tape.tr { top: -12px; right: 30px; transform: rotate(5deg); background: rgba(255,61,61,.7); background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.25) 0 4px, transparent 4px 10px); }
+
+/* Stamp */
+.stamp {
+  position: absolute;
+  font-family: 'Special Elite', monospace;
+  color: var(--stamp);
+  border: 3px solid var(--stamp);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transform: rotate(-8deg);
+  opacity: 0.75;
+  pointer-events: none;
+  top: 20px; right: 20px;
+}
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--stamp);
+  border-radius: 2px;
+  opacity: 0.6;
+}
+
+/* ============================================================
+   HOME / INTRO SCREEN
+   ============================================================ */
+.hero {
+  text-align: center;
+  position: relative;
+  padding: 50px 30px;
+}
+
+.hero-title {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: clamp(28px, 5vw, 54px);
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 15px;
+  letter-spacing: -1px;
+  position: relative;
+  display: inline-block;
+}
+.hero-title span {
+  color: var(--accent);
+  display: inline-block;
+  transform: rotate(-2deg);
+}
+.hero-title::after {
+  content: '';
+  position: absolute;
+  left: -5%; right: -5%;
+  bottom: -8px;
+  height: 10px;
+  background: var(--accent-alt);
+  z-index: -1;
+  border-radius: 50%;
+  opacity: .7;
+}
+
+.hero-sub {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(20px, 3vw, 28px);
+  color: var(--ink-soft);
+  margin-bottom: 40px;
+}
+
+.hero-badge {
+  display: inline-block;
+  font-family: 'Special Elite', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--stamp);
+  border: 2px solid var(--stamp);
+  padding: 4px 14px;
+  margin-bottom: 20px;
+  transform: rotate(-1deg);
+}
+
+.doodles {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: var(--ink-soft);
+}
+.doodles.d1 { top: 40px; left: 40px; transform: rotate(-12deg); }
+.doodles.d2 { bottom: 40px; right: 40px; transform: rotate(8deg); }
+.doodles svg { margin-top: 4px; }
+
+.hero-description {
+  font-size: 19px;
+  line-height: 1.6;
+  max-width: 620px;
+  margin: 0 auto 30px;
+  color: var(--ink-soft);
+}
+
+.hero-cast {
+  margin: 30px auto;
+  max-width: 600px;
+  text-align: left;
+  background: var(--paper-dark);
+  padding: 20px;
+  border-left: 5px solid var(--accent);
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  line-height: 1.4;
+  transform: rotate(-0.5deg);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  font-family: 'Special Elite', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 16px 36px;
+  background: var(--accent);
+  color: #fff;
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: all 0.15s ease;
+  display: inline-block;
+  text-decoration: none;
+}
+.btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn.secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn.success {
+  background: var(--success);
+}
+.btn.warn {
+  background: var(--accent-alt);
+  color: var(--ink);
+}
+
+/* ============================================================
+   MISSION MAP
+   ============================================================ */
+.map-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.map-header h2 {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 32px;
+  color: var(--ink);
+  display: inline-block;
+  position: relative;
+  padding: 0 20px;
+}
+
+.missions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.mission-card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  padding: 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+.mission-card:nth-child(odd)  { transform: rotate(-1deg); }
+.mission-card:nth-child(even) { transform: rotate(0.8deg); }
+.mission-card:hover:not(.locked) {
+  transform: rotate(0) translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+.mission-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--paper-dark);
+}
+.mission-card.done {
+  background: linear-gradient(135deg, var(--paper), #e8f5e9);
+}
+
+.mission-number {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 38px;
+  color: var(--accent);
+  line-height: 1;
+}
+.mission-title {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 18px;
+  color: var(--ink);
+  margin: 8px 0 12px;
+  line-height: 1.15;
+}
+.mission-desc {
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+  flex: 1;
+}
+.mission-diagram {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  border: 2px dashed var(--accent);
+  padding: 4px 10px;
+  margin-top: 12px;
+  display: inline-block;
+  align-self: flex-start;
+  text-transform: uppercase;
+}
+.mission-card.locked .mission-diagram {
+  color: var(--ink-soft);
+  border-color: var(--ink-soft);
+}
+.mission-lock {
+  position: absolute;
+  top: 14px; right: 14px;
+  font-size: 28px;
+}
+.mission-check {
+  position: absolute;
+  top: 10px; right: 12px;
+  font-family: 'Rubik Mono One', sans-serif;
+  color: var(--success);
+  font-size: 32px;
+  transform: rotate(8deg);
+  display: none;
+}
+.mission-card.done .mission-check { display: block; }
+
+/* ============================================================
+   MISSION SCREEN
+   ============================================================ */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 12px 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.top-bar-title {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+}
+.btn-small {
+  font-family: 'Special Elite', monospace;
+  font-size: 12px;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.btn-small:hover { background: var(--accent); }
+
+/* Dr Ramollo dialogue */
+.ramollo-box {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  background: var(--paper-dark);
+  padding: 20px;
+  border: 2px dashed var(--ink-soft);
+  position: relative;
+}
+.ramollo-avatar {
+  flex-shrink: 0;
+  width: 90px;
+  height: 90px;
+  background: var(--accent-alt);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  box-shadow: 3px 3px 0 var(--ink);
+  position: relative;
+}
+.ramollo-avatar::after {
+  content: 'Dr. RAMOLLO';
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Special Elite', monospace;
+  font-size: 9px;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 2px 6px;
+  white-space: nowrap;
+  border: 1px solid var(--ink);
+}
+.ramollo-speech {
+  flex: 1;
+  font-family: 'Kalam', cursive;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+  padding-top: 5px;
+}
+.ramollo-speech em {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: bold;
+}
+
+/* Lesson card */
+.lesson {
+  background: var(--paper);
+  border-left: 6px solid var(--accent);
+  padding: 22px;
+  margin-bottom: 25px;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.1);
+}
+.lesson h3 {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+.lesson p {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.lesson .example {
+  background: var(--paper-dark);
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-family: 'Special Elite', monospace;
+  font-size: 15px;
+  border: 1px dashed var(--ink-soft);
+}
+
+/* Exercise area */
+.exercise {
+  background: var(--paper);
+  padding: 30px;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  margin-bottom: 20px;
+  position: relative;
+}
+.exercise-title {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.exercise-instruction {
+  font-family: 'Kalam', cursive;
+  font-size: 18px;
+  color: var(--ink-soft);
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px dotted var(--ink-soft);
+}
+
+/* ============================================================
+   EX 1 — BDD : Drag components to the right blocks
+   ============================================================ */
+.bdd-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+@media (max-width: 700px) { .bdd-area { grid-template-columns: 1fr; } }
+
+.bdd-pool, .bdd-diagram {
+  background: var(--paper-dark);
+  padding: 18px;
+  border: 2px dashed var(--ink-soft);
+  min-height: 300px;
+}
+.bdd-pool h4, .bdd-diagram h4 {
+  font-family: 'Special Elite', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+}
+.pool-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 60px;
+}
+
+.pill {
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  cursor: grab;
+  user-select: none;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.1s ease;
+  touch-action: none;
+}
+.pill:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.pill.dragging { opacity: 0.4; transform: rotate(3deg); }
+.pill.wrong { background: #ffcdd2; animation: shake 0.4s; }
+.pill.right { background: #c8e6c9; }
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.bdd-block {
+  background: #fff;
+  border: 3px solid var(--ink);
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.bdd-block.main {
+  background: var(--accent-alt);
+}
+.bdd-block-title {
+  font-family: 'Special Elite', monospace;
+  font-size: 13px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  text-align: center;
+  letter-spacing: 1px;
+}
+.bdd-drop {
+  min-height: 50px;
+  padding: 8px;
+  background: rgba(0,0,0,0.04);
+  border: 1px dashed var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+}
+.bdd-drop.drag-over {
+  background: #fff9c4;
+  border-color: var(--accent);
+}
+
+/* BDD tree connections (visual only) */
+.bdd-tree-connection {
+  text-align: center;
+  font-family: 'Rubik Mono One';
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 0.6;
+  margin: 0;
+}
+
+/* ============================================================
+   EX 2 — REQ : Sort real vs fake requirements
+   ============================================================ */
+.req-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  padding: 12px 16px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.req-label {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  flex-shrink: 0;
+}
+.req-text {
+  flex: 1;
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+}
+.req-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+.req-btn {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+.req-btn:hover { background: var(--accent-alt); }
+.req-btn.selected-real { background: var(--success); color: #fff; }
+.req-btn.selected-fake { background: var(--accent); color: #fff; }
+.req-item.answered-correctly { background: #e8f5e9; }
+.req-item.answered-wrong { background: #ffebee; }
+
+/* ============================================================
+   EX 3 — UC : Drag use cases into the system boundary
+   ============================================================ */
+.uc-scene {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px;
+  gap: 15px;
+  align-items: stretch;
+  min-height: 340px;
+  margin-bottom: 20px;
+}
+@media (max-width: 700px) {
+  .uc-scene { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+}
+
+.uc-actor {
+  background: var(--paper-dark);
+  border: 2px dashed var(--ink-soft);
+  padding: 14px;
+  text-align: center;
+}
+.uc-actor h4 {
+  font-family: 'Special Elite', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.uc-actor-icon {
+  font-size: 44px;
+  margin-bottom: 4px;
+}
+.uc-actor-name {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+.uc-drop-list {
+  min-height: 100px;
+  padding: 8px;
+  background: rgba(0,0,0,0.04);
+  border: 1px dashed var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.uc-drop-list.drag-over {
+  background: #fff9c4;
+  border-color: var(--accent);
+}
+
+.uc-system {
+  background: #fff;
+  border: 3px solid var(--ink);
+  padding: 14px;
+  position: relative;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.uc-system h4 {
+  font-family: 'Special Elite', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-align: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.uc-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  padding: 10px;
+}
+.uc-case {
+  font-family: 'Kalam', cursive;
+  font-size: 14px;
+  background: var(--sticker-pink);
+  border: 2px solid var(--ink);
+  border-radius: 40px;
+  padding: 8px 18px;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 2px 2px 0 var(--ink);
+  touch-action: none;
+}
+.uc-case.dragging { opacity: 0.4; }
+.uc-case.wrong { background: #ffcdd2; animation: shake 0.4s; }
+.uc-case.right { background: var(--mint); }
+
+/* ============================================================
+   EX 4 — STM : Order the states
+   ============================================================ */
+.stm-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 100px;
+  padding: 16px;
+  background: var(--paper-dark);
+  border: 2px dashed var(--ink-soft);
+  margin-bottom: 15px;
+}
+.stm-track.drag-over {
+  background: #fff9c4;
+  border-color: var(--accent);
+}
+.stm-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 10px;
+}
+.stm-state {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  background: var(--sticker-blue);
+  border: 2px solid var(--ink);
+  padding: 10px 16px;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 2px 2px 0 var(--ink);
+  border-radius: 8px;
+  touch-action: none;
+}
+.stm-state.dragging { opacity: 0.4; }
+.stm-state.wrong { background: #ffcdd2; }
+.stm-state.right { background: var(--mint); }
+.stm-arrow {
+  font-family: 'Rubik Mono One';
+  color: var(--accent);
+  font-size: 24px;
+}
+.stm-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============================================================
+   EX 5 — IBD : Match inputs/outputs (connect flows)
+   ============================================================ */
+.ibd-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 700px) { .ibd-wrap { grid-template-columns: 1fr; } }
+
+.ibd-block {
+  background: #fff;
+  border: 3px solid var(--ink);
+  padding: 14px;
+  box-shadow: 3px 3px 0 var(--ink);
+  position: relative;
+}
+.ibd-block h4 {
+  font-family: 'Special Elite', monospace;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-align: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.ibd-flow-label {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  color: var(--accent);
+  margin: 6px 0;
+  text-align: center;
+}
+.ibd-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper-dark);
+  padding: 10px;
+  border: 1px solid var(--ink-soft);
+  margin-bottom: 10px;
+}
+.ibd-pair .ibd-in, .ibd-pair .ibd-out {
+  flex: 1;
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+}
+.ibd-pair .ibd-in {
+  padding: 6px 10px;
+  background: var(--sticker-blue);
+  border: 2px solid var(--ink);
+  text-align: center;
+}
+.ibd-pair select {
+  font-family: 'Special Elite', monospace;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  cursor: pointer;
+  flex: 1;
+}
+.ibd-pair.right { background: #e8f5e9; }
+.ibd-pair.wrong { background: #ffebee; animation: shake 0.4s; }
+.ibd-arrow { font-size: 22px; color: var(--accent); }
+
+/* ============================================================
+   FEEDBACK
+   ============================================================ */
+.feedback {
+  padding: 14px 18px;
+  margin: 15px 0;
+  font-family: 'Kalam', cursive;
+  font-size: 17px;
+  border: 2px solid var(--ink);
+  background: var(--paper-dark);
+  display: none;
+}
+.feedback.visible { display: block; animation: fadeIn 0.3s; }
+.feedback.good { background: #c8e6c9; border-color: var(--success); }
+.feedback.bad  { background: #ffcdd2; border-color: var(--accent); }
+
+.validate-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+/* ============================================================
+   VICTORY SCREEN
+   ============================================================ */
+.diploma {
+  position: relative;
+  text-align: center;
+  padding: 60px 40px;
+  background: var(--paper);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,204,42,0.08) 0 2px, transparent 2px 20px),
+    radial-gradient(ellipse at center, rgba(255,255,255,0.4), transparent 70%);
+  border: 5px double var(--ink);
+  box-shadow: var(--shadow);
+}
+.diploma::before, .diploma::after {
+  content: '★';
+  position: absolute;
+  font-size: 32px;
+  color: var(--accent);
+}
+.diploma::before { top: 20px; left: 20px; }
+.diploma::after { bottom: 20px; right: 20px; }
+
+.diploma h2 {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: clamp(24px, 4vw, 40px);
+  color: var(--accent);
+  margin-bottom: 20px;
+  line-height: 1.1;
+}
+.diploma .certif {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  color: var(--ink-soft);
+  margin: 20px 0;
+}
+.diploma .seal {
+  display: inline-block;
+  font-family: 'Special Elite', monospace;
+  color: var(--stamp);
+  border: 3px double var(--stamp);
+  padding: 12px 20px;
+  margin: 20px 0;
+  transform: rotate(-4deg);
+  font-size: 14px;
+  letter-spacing: 3px;
+}
+
+/* ============================================================
+   FORMAL SysML SECTION (shown after success)
+   ============================================================ */
+.formal-section {
+  margin-top: 25px;
+  background: #fff;
+  border: 3px dashed var(--accent);
+  padding: 28px 22px 22px;
+  position: relative;
+  animation: fadeIn 0.6s ease-out;
+}
+.formal-section::before {
+  content: 'NOTATION OFFICIELLE SysML';
+  position: absolute;
+  top: -13px;
+  left: 20px;
+  background: var(--accent);
+  color: #fff;
+  padding: 4px 12px;
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  border: 2px solid var(--ink);
+}
+.formal-title {
+  font-family: 'Rubik Mono One', sans-serif;
+  font-size: 18px;
+  margin-bottom: 6px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.formal-caption {
+  font-family: 'Caveat', cursive;
+  font-size: 19px;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+.formal-svg-wrap {
+  background: var(--paper-dark);
+  border: 1px solid var(--ink-soft);
+  padding: 14px;
+  overflow-x: auto;
+  border-radius: 2px;
+}
+.formal-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 600px;
+  max-height: 460px;
+}
+.formal-explain {
+  margin-top: 16px;
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: #fff9c4;
+  border-left: 4px solid var(--accent);
+  padding: 12px 16px;
+}
+.formal-explain strong { color: var(--accent); }
+.formal-explain em { font-style: italic; color: var(--ink); }
+
+/* ---- Verification question ---- */
+.verification {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 3px dashed var(--ink-soft);
+}
+.verif-badge {
+  display: inline-block;
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #fff;
+  background: var(--ink);
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.verif-question {
+  font-family: 'Kalam', cursive;
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--ink);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+.verif-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.verif-choice {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  text-align: left;
+  padding: 12px 18px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.1s ease;
+  line-height: 1.35;
+}
+.verif-choice:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  background: #fff9c4;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.verif-choice:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.verif-choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+.verif-feedback {
+  margin-top: 14px;
+  padding: 12px 16px;
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  line-height: 1.45;
+  display: none;
+  border: 2px solid var(--ink);
+}
+.verif-feedback.good {
+  display: block;
+  background: #c8e6c9;
+  border-color: var(--success);
+  animation: fadeIn 0.4s;
+}
+.verif-feedback.bad {
+  display: block;
+  background: #ffcdd2;
+  border-color: var(--accent);
+  animation: shake 0.4s;
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.footer-credits {
+  text-align: center;
+  margin-top: 30px;
+  font-family: 'Caveat', cursive;
+  font-size: 17px;
+  color: var(--paper-dark);
+  opacity: 0.7;
+}
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 14px;
+  top: -20px;
+  pointer-events: none;
+  z-index: 9999;
+  animation: confetti-fall 3s ease-in forwards;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 600px) {
+  body { padding: 10px; }
+  .paper { padding: 24px 18px; }
+  .exercise { padding: 20px 16px; }
+  .ramollo-box { flex-direction: column; align-items: center; text-align: center; }
+  .tape { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ============================================================
+     ÉCRAN 1 — ACCUEIL
+     ============================================================ -->
+<div class="screen active" id="screen-home">
+  <div class="paper hero">
+    <div class="tape tl"></div>
+    <div class="tape tr"></div>
+    <div class="stamp">Top Secret</div>
+
+    <div class="doodles d1">Candidature<br>acceptée !<br>
+      <svg width="40" height="30" viewBox="0 0 40 30"><path d="M2 15 Q 10 5, 20 15 T 38 15" stroke="#4a382c" fill="none" stroke-width="2"/><path d="M32 10 L 38 15 L 32 20" stroke="#4a382c" fill="none" stroke-width="2"/></svg>
+    </div>
+
+    <div class="hero-badge">Dossier N°4-2B</div>
+    <h1 class="hero-title">Agence des<br><span>Inventions</span> Impossibles</h1>
+    <p class="hero-sub">— Bureau d'Absurdité Systémique Appliquée —</p>
+
+    <p class="hero-description">
+      <strong>Bienvenue, ingénieur·e stagiaire.</strong> Notre agence conçoit les machines
+      les plus ridicules de l'univers connu. Pour les documenter (parce que c'est obligatoire,
+      même pour un grille-pain émotionnel), nous utilisons le langage <strong>SysML</strong>.
+    </p>
+
+    <div class="hero-cast">
+      🧠 <strong>Dr. Ramollo</strong> — directeur excentrique<br>
+      🦔 <strong>Hérissons câlineurs</strong> — animaux du labo<br>
+      🍞 <strong>Gaston</strong> — grille-pain dépressif<br>
+      🥿 <strong>La Pantoufle</strong> — anti-gravité, classée secret-défense
+    </div>
+
+    <p style="font-family: 'Caveat'; font-size: 22px; color: var(--accent); margin: 20px 0;">
+      5 missions. 5 diagrammes SysML. Zéro dignité.
+    </p>
+
+    <button class="btn" data-action="start">Commencer la mission</button>
+
+    <div class="doodles d2" style="max-width: 160px;">Si tu comprends<br>ça, tu es prêt·e<br>
+      <svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#ff3d3d" stroke-width="2"/><text x="15" y="20" text-anchor="middle" font-size="14" fill="#ff3d3d">✓</text></svg>
+    </div>
+  </div>
+
+  <div class="footer-credits">
+    📎 Agence SysML — Collège ESTIC • Cycle 4 Technologie
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 2 — CARTE DES MISSIONS
+     ============================================================ -->
+<div class="screen" id="screen-map">
+  <div class="top-bar">
+    <div class="top-bar-title">🗂 CARNET DE MISSIONS</div>
+    <button class="btn-small" data-action="reset">↺ RESET</button>
+  </div>
+
+  <div class="paper">
+    <div class="map-header">
+      <h2>Choisis ta mission</h2>
+      <p style="font-family: 'Caveat'; font-size: 22px; color: var(--ink-soft); margin-top: 8px;">
+        (les missions se débloquent dans l'ordre, comme dans la vraie vie bureaucratique)
+      </p>
+    </div>
+
+    <div class="missions" id="missions-grid"></div>
+  </div>
+
+  <div class="footer-credits">
+    🗝️ Agence SysML — Respirez, rien n'est sérieux ici.
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 3 — ÉCRAN DE MISSION
+     ============================================================ -->
+<div class="screen" id="screen-mission">
+  <div class="top-bar">
+    <div class="top-bar-title" id="mission-topbar-title">MISSION</div>
+    <button class="btn-small" data-action="map">← RETOUR CARTE</button>
+  </div>
+
+  <div class="paper">
+    <div id="mission-content"></div>
+  </div>
+
+  <div class="footer-credits">
+    💡 Astuce : relis le cours dans la fiche jaune avant de valider !
+  </div>
+</div>
+
+<!-- ============================================================
+     ÉCRAN 4 — VICTOIRE FINALE
+     ============================================================ -->
+<div class="screen" id="screen-victory">
+  <div class="diploma">
+    <div class="stamp" style="top: 30px; left: 30px; right: auto;">Validé</div>
+    <h2>🏆 DIPLÔME D'INGÉNIERIE ABSURDE 🏆</h2>
+    <p class="certif">
+      Par la présente, l'Agence des Inventions Impossibles<br>
+      certifie que <em style="color: var(--accent);">[vous]</em> a démontré<br>
+      une maîtrise déconcertante des diagrammes SysML<br>
+      appliqués à des situations ridicules.
+    </p>
+
+    <p style="font-family: 'Special Elite'; font-size: 15px; margin: 20px 0;">
+      Diagrammes maîtrisés :<br>
+      ⬒ bdd &nbsp; ⬒ req &nbsp; ⬒ uc &nbsp; ⬒ stm &nbsp; ⬒ ibd
+    </p>
+
+    <div class="seal">✪ DR. RAMOLLO ✪<br>— Directeur —</div>
+
+    <p class="certif" style="font-size: 20px;">
+      « Vous pouvez désormais concevoir, au choix :<br>
+      un distributeur de câlins,<br>
+      une pantoufle quantique,<br>
+      ou un grille-pain qui pleure. »
+    </p>
+
+    <button class="btn" data-action="map" style="margin-top: 20px;">Revoir les missions</button>
+    <button class="btn secondary" data-action="reset" style="margin-top: 20px;">Recommencer</button>
+  </div>
+
+  <div class="footer-credits">
+    ✨ Félicitations stagiaire — tu es officiellement bizarre et compétent·e.
+  </div>
+</div>
+
+</div><!-- /.app -->
+
+<script>
+/* ============================================================
+   DATA — LES MISSIONS
+   ============================================================ */
+const MISSIONS = [
+  {
+    id: 'bdd',
+    number: 1,
+    diagram: 'bdd',
+    title: 'La Pantoufle Anti-Gravitationnelle',
+    desc: 'Décomposer cet engin douteux en blocs et sous-blocs.',
+    emoji: '🥿',
+    briefing: "Stagiaire ! Notre <em>Pantoufle Anti-Gravitationnelle</em> doit être livrée… hier. Impossible sans un <em>diagramme de définition de blocs</em> (bdd). On décompose : quels sous-blocs composent le système ?",
+    lessonTitle: 'Le diagramme bdd — Définition de blocs',
+    lessonText: `
+      <p>Le <strong>diagramme bdd</strong> (block definition diagram) sert à <strong>décomposer un système en blocs et sous-blocs</strong>. C'est comme démonter un jouet pour voir ce qu'il y a dedans.</p>
+      <p>Un <strong>bloc</strong> est une partie fonctionnelle du système : un composant, une pièce, un sous-ensemble.</p>
+      <div class="example">
+        Ex : un vélo = Cadre + Roues + Guidon + Pédalier<br>
+        Chaque sous-bloc peut lui-même contenir d'autres blocs.
+      </div>`,
+    instruction: "Glisse chaque composant dans le BON bloc de la Pantoufle Anti-Gravitationnelle. Attention : certains pièges se sont glissés !",
+  },
+  {
+    id: 'req',
+    number: 2,
+    diagram: 'req',
+    title: 'Le Réveil à Blagues Pourries',
+    desc: 'Trier les vraies exigences des faux besoins farfelus.',
+    emoji: '⏰',
+    briefing: "Un client — un mille-pattes insomniaque — commande un <em>réveil qui raconte des blagues pourries</em>. Il nous envoie une liste d'exigences… mais il a beaucoup bu. Peux-tu distinguer les <em>vraies exigences techniques</em> des <em>délires</em> ?",
+    lessonTitle: "Le diagramme req — Diagramme d'exigences",
+    lessonText: `
+      <p>Un <strong>diagramme req</strong> (requirements) liste tout ce que le système <strong>doit faire ou respecter</strong>. Chaque exigence décrit une condition précise et vérifiable.</p>
+      <p>Une bonne exigence est : <strong>claire, vérifiable, réaliste</strong>. Elle commence souvent par <em>« Le système doit… »</em>.</p>
+      <div class="example">
+        ✅ Bonne exigence : « Le réveil doit sonner à l'heure programmée. »<br>
+        ❌ Fausse : « Le réveil doit être gentil avec les chats. »
+      </div>`,
+    instruction: "Pour chaque phrase, clique sur VRAIE EXIGENCE ou FARFELUE. Quand tu as répondu à tout, valide !",
+  },
+  {
+    id: 'uc',
+    number: 3,
+    diagram: 'uc',
+    title: 'Le Chat-Drone Livreur de Croquettes',
+    desc: 'Identifier les acteurs et leurs cas d\'utilisation.',
+    emoji: '🐱',
+    briefing: "Le <em>Chat-Drone 3000</em> vole, miaule, et livre des croquettes. Mais qui interagit avec lui ? Le chat ? Le livreur ? Le voisin grincheux ? <em>Place chaque cas d'utilisation en face du bon acteur !</em>",
+    lessonTitle: "Le diagramme uc — Cas d'utilisation",
+    lessonText: `
+      <p>Un <strong>diagramme uc</strong> (use case) montre <strong>qui utilise le système et pour quoi faire</strong>. Les <strong>acteurs</strong> (👤) sont à l'extérieur ; les <strong>cas d'utilisation</strong> (ovales) sont à l'intérieur.</p>
+      <p>Chaque acteur est lié aux cas d'utilisation qui le concernent.</p>
+      <div class="example">
+        Ex (distributeur de billets) :<br>
+        Client → « Retirer de l'argent », « Consulter le solde »<br>
+        Banquier → « Remplir la machine »
+      </div>`,
+    instruction: "Glisse chaque cas d'utilisation vers l'acteur qui l'utilise vraiment. Certains cas d'utilisation sont des pièges absurdes !",
+  },
+  {
+    id: 'stm',
+    number: 4,
+    diagram: 'stm',
+    title: 'Gaston le Grille-Pain Émotionnel',
+    desc: 'Modéliser le cycle de ses humeurs avec un diagramme d\'états.',
+    emoji: '🍞',
+    briefing: "Gaston, notre grille-pain, est en pleine crise existentielle. Il passe par des <em>états d'âme bien précis</em>. À toi de modéliser son cycle émotionnel avec un <em>diagramme d'états</em> !",
+    lessonTitle: "Le diagramme stm — États / transitions",
+    lessonText: `
+      <p>Un <strong>diagramme stm</strong> (state machine) décrit les <strong>états successifs d'un système</strong> et les <strong>transitions</strong> (événements) qui font passer d'un état à l'autre.</p>
+      <p>Il y a toujours un <strong>état initial</strong> (●) et souvent un <strong>état final</strong>.</p>
+      <div class="example">
+        Ex (lave-linge) :<br>
+        ● → Veille → Remplissage → Lavage → Essorage → Fin
+      </div>`,
+    instruction: "Remets dans l'ordre les états de Gaston, du début à la fin de sa journée. (Oui, Gaston a une journée.)",
+  },
+  {
+    id: 'ibd',
+    number: 5,
+    diagram: 'ibd',
+    title: 'Distributeur de Câlins pour Hérissons',
+    desc: 'Connecter les flux entre les blocs internes.',
+    emoji: '🦔',
+    briefing: "Attention : notre <em>Distributeur de Câlins</em> doit fonctionner sans blesser le hérisson (c'est dans le cahier des charges). Raccordons les <em>flux entre les blocs internes</em> — sinon, catastrophe piquante.",
+    lessonTitle: "Le diagramme ibd — Bloc interne",
+    lessonText: `
+      <p>Le <strong>diagramme ibd</strong> (internal block diagram) montre <strong>comment les blocs sont reliés entre eux</strong> à l'intérieur du système. Les liaisons transportent des <strong>flux</strong> : matière, énergie, information.</p>
+      <p>Les flux entrent et sortent des blocs par des <strong>ports</strong>.</p>
+      <div class="example">
+        Ex : Capteur → (signal) → Calculateur → (commande) → Moteur
+      </div>`,
+    instruction: "Pour chaque flux, choisis le bloc destinataire correct. Un seul câble mal branché et c'est le drame piquant !",
+  }
+];
+
+/* ============================================================
+   EXERCISE DATA
+   ============================================================ */
+const EX_DATA = {
+  /* ------ BDD : drag pills into blocks ------ */
+  bdd: {
+    blocks: [
+      { id: 'main',    title: 'PANTOUFLE', expect: [], isMain: true },
+      { id: 'antigrav',title: 'Module Anti-Gravité', expect: ['p1','p2'] },
+      { id: 'confort', title: 'Module Confort', expect: ['p3','p4'] },
+      { id: 'deco',    title: 'Module Décoratif', expect: ['p5','p6'] },
+    ],
+    pills: [
+      { id: 'p1', label: 'Bobine à champ gravitationnel', block: 'antigrav' },
+      { id: 'p2', label: 'Stabilisateur quantique', block: 'antigrav' },
+      { id: 'p3', label: 'Semelle en nuage', block: 'confort' },
+      { id: 'p4', label: 'Chauffe-orteils', block: 'confort' },
+      { id: 'p5', label: 'Pompon lumineux', block: 'deco' },
+      { id: 'p6', label: 'Étiquette "Top Secret"', block: 'deco' },
+    ]
+  },
+
+  /* ------ REQ : true/false requirements ------ */
+  req: {
+    items: [
+      { id: 'r1', text: "Le réveil doit sonner à l'heure programmée par l'utilisateur.", real: true },
+      { id: 'r2', text: "Le réveil doit raconter au minimum 3 blagues pourries par matin.", real: true },
+      { id: 'r3', text: "Le réveil doit avoir peur des aspirateurs.", real: false },
+      { id: 'r4', text: "Le réveil doit fonctionner sur piles AA (autonomie ≥ 6 mois).", real: true },
+      { id: 'r5', text: "Le réveil doit gagner le concours Eurovision.", real: false },
+      { id: 'r6', text: "Le volume sonore doit être réglable entre 0 et 70 dB.", real: true },
+      { id: 'r7', text: "Le réveil doit détester le lundi, comme tout le monde.", real: false },
+    ]
+  },
+
+  /* ------ UC : drag use cases to actors ------ */
+  uc: {
+    actors: [
+      { id: 'cat',  name: 'Le Chat', icon: '🐈' },
+      { id: 'tech', name: 'Technicien Drone', icon: '🧑‍🔧' },
+    ],
+    cases: [
+      { id: 'c1', label: 'Recevoir des croquettes',  actor: 'cat' },
+      { id: 'c2', label: 'Miauler pour commander',   actor: 'cat' },
+      { id: 'c3', label: 'Recharger la batterie',    actor: 'tech' },
+      { id: 'c4', label: 'Mettre à jour le logiciel',actor: 'tech' },
+      { id: 'c5', label: 'Pondre des œufs',          actor: null }, // piège
+      { id: 'c6', label: 'Invoquer un ours',         actor: null }, // piège
+    ]
+  },
+
+  /* ------ STM : order states ------ */
+  stm: {
+    // expected order:
+    states: [
+      { id: 's1', label: '● Endormi', order: 0 },
+      { id: 's2', label: 'Surpris (pain inséré)', order: 1 },
+      { id: 's3', label: 'Enthousiaste (chauffe)', order: 2 },
+      { id: 's4', label: 'Vexé (pain trop grillé)', order: 3 },
+      { id: 's5', label: 'Déprimé (fin de cycle)', order: 4 },
+    ]
+  },
+
+  /* ------ IBD : match flows to correct destination block ------ */
+  ibd: {
+    blocks: ['Détecteur de Hérisson', 'Calculateur de Câlin Sécurisé', 'Bras Robotique Tendre', 'Coussin Anti-Piquants'],
+    flows: [
+      {
+        id: 'f1',
+        from: 'Détecteur de Hérisson',
+        signal: 'Présence du hérisson',
+        correct: 'Calculateur de Câlin Sécurisé',
+      },
+      {
+        id: 'f2',
+        from: 'Calculateur de Câlin Sécurisé',
+        signal: 'Ordre de câlin',
+        correct: 'Bras Robotique Tendre',
+      },
+      {
+        id: 'f3',
+        from: 'Bras Robotique Tendre',
+        signal: 'Mouvement enveloppant',
+        correct: 'Coussin Anti-Piquants',
+      },
+    ]
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = 'agence_sysml_progress_v1';
+let progress = loadProgress();
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return { done: {} };
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch(e){}
+}
+function resetProgress() {
+  if (!confirm("Tout effacer et recommencer les 5 missions ?")) return;
+  progress = { done: {} };
+  saveProgress();
+  goToMap();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goToMap() {
+  renderMissions();
+  showScreen('screen-map');
+}
+function goToMission(id) {
+  renderMission(id);
+  showScreen('screen-mission');
+}
+function isUnlocked(idx) {
+  if (idx === 0) return true;
+  const prev = MISSIONS[idx - 1];
+  return !!progress.done[prev.id];
+}
+
+/* ============================================================
+   RENDER MISSION MAP
+   ============================================================ */
+function renderMissions() {
+  const grid = document.getElementById('missions-grid');
+  grid.innerHTML = '';
+  MISSIONS.forEach((m, idx) => {
+    const unlocked = isUnlocked(idx);
+    const done = !!progress.done[m.id];
+    const card = document.createElement('div');
+    card.className = 'mission-card' + (unlocked ? '' : ' locked') + (done ? ' done' : '');
+    card.innerHTML = `
+      ${!unlocked ? '<div class="mission-lock">🔒</div>' : ''}
+      <div class="mission-check">✓</div>
+      <div class="mission-number">N°${m.number}</div>
+      <div class="mission-title">${m.emoji} ${m.title}</div>
+      <div class="mission-desc">${m.desc}</div>
+      <div class="mission-diagram">diagramme ${m.diagram}</div>
+    `;
+    if (unlocked) {
+      card.addEventListener('click', () => goToMission(m.id));
+    }
+    grid.appendChild(card);
+  });
+}
+
+/* ============================================================
+   RENDER MISSION SCREEN
+   ============================================================ */
+function renderMission(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  document.getElementById('mission-topbar-title').textContent =
+    `MISSION ${m.number} — ${m.title.toUpperCase()}`;
+
+  const content = document.getElementById('mission-content');
+  content.innerHTML = `
+    <div class="ramollo-box">
+      <div class="ramollo-avatar">🧠</div>
+      <div class="ramollo-speech">${m.briefing}</div>
+    </div>
+
+    <div class="lesson">
+      <h3>📘 ${m.lessonTitle}</h3>
+      ${m.lessonText}
+    </div>
+
+    <div class="exercise" id="exercise-box">
+      <div class="exercise-title">🎯 À toi de jouer</div>
+      <div class="exercise-instruction">${m.instruction}</div>
+      <div id="exercise-body"></div>
+      <div class="feedback" id="feedback"></div>
+      <div id="formal-slot"></div>
+      <div class="validate-row" id="validate-row"></div>
+    </div>
+  `;
+
+  // Build exercise
+  switch (id) {
+    case 'bdd': buildBDD(); break;
+    case 'req': buildREQ(); break;
+    case 'uc':  buildUC();  break;
+    case 'stm': buildSTM(); break;
+    case 'ibd': buildIBD(); break;
+  }
+}
+
+/* ============================================================
+   GENERIC DRAG SUPPORT (mouse + touch)
+   ============================================================ */
+let dragState = null;
+
+function attachDraggable(el, dataId, type) {
+  el.setAttribute('draggable', 'true');
+  el.dataset.dragId = dataId;
+  el.dataset.dragType = type;
+
+  // Desktop drag
+  el.addEventListener('dragstart', e => {
+    dragState = { id: dataId, type, el };
+    el.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', dataId); } catch(_){}
+  });
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    document.querySelectorAll('.drag-over').forEach(n => n.classList.remove('drag-over'));
+    dragState = null;
+  });
+
+  // Touch drag (mobile)
+  el.addEventListener('touchstart', e => {
+    dragState = { id: dataId, type, el };
+    el.classList.add('dragging');
+  }, { passive: true });
+
+  el.addEventListener('touchmove', e => {
+    if (!dragState) return;
+    const t = e.touches[0];
+    const elt = document.elementFromPoint(t.clientX, t.clientY);
+    document.querySelectorAll('.drag-over').forEach(n => n.classList.remove('drag-over'));
+    const drop = elt && elt.closest('[data-drop-type]');
+    if (drop && drop.dataset.dropType === type) drop.classList.add('drag-over');
+  }, { passive: true });
+
+  el.addEventListener('touchend', e => {
+    if (!dragState) return;
+    const t = e.changedTouches[0];
+    const elt = document.elementFromPoint(t.clientX, t.clientY);
+    const drop = elt && elt.closest('[data-drop-type]');
+    if (drop && drop.dataset.dropType === type && drop.__onDrop) {
+      drop.__onDrop(dragState.id);
+    }
+    el.classList.remove('dragging');
+    document.querySelectorAll('.drag-over').forEach(n => n.classList.remove('drag-over'));
+    dragState = null;
+  });
+}
+
+function attachDropZone(el, type, onDrop) {
+  el.setAttribute('data-drop-type', type);
+  el.__onDrop = onDrop;
+  el.addEventListener('dragover', e => {
+    if (dragState && dragState.type === type) {
+      e.preventDefault();
+      el.classList.add('drag-over');
+    }
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    el.classList.remove('drag-over');
+    if (dragState && dragState.type === type) onDrop(dragState.id);
+  });
+}
+
+/* ============================================================
+   BDD EXERCISE
+   ============================================================ */
+function buildBDD() {
+  const data = EX_DATA.bdd;
+  // Track placements: pillId -> blockId | 'pool'
+  const placement = {};
+  data.pills.forEach(p => placement[p.id] = 'pool');
+
+  const body = document.getElementById('exercise-body');
+  body.innerHTML = `
+    <div class="bdd-area">
+      <div class="bdd-pool">
+        <h4>📦 Composants à placer</h4>
+        <div class="pool-items" id="bdd-pool"></div>
+      </div>
+      <div class="bdd-diagram">
+        <h4>🌳 Diagramme bdd</h4>
+        <div id="bdd-blocks"></div>
+      </div>
+    </div>
+  `;
+
+  const pool = body.querySelector('#bdd-pool');
+  const blocksZone = body.querySelector('#bdd-blocks');
+
+  // Render main block with tree
+  const mainBlock = data.blocks.find(b => b.isMain);
+  const subBlocks = data.blocks.filter(b => !b.isMain);
+
+  const mainEl = document.createElement('div');
+  mainEl.className = 'bdd-block main';
+  mainEl.innerHTML = `<div class="bdd-block-title">« bloc principal »<br>${mainBlock.title}</div>`;
+  blocksZone.appendChild(mainEl);
+
+  const connectEl = document.createElement('div');
+  connectEl.className = 'bdd-tree-connection';
+  connectEl.innerHTML = '│<br>▼';
+  blocksZone.appendChild(connectEl);
+
+  subBlocks.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'bdd-block';
+    el.innerHTML = `
+      <div class="bdd-block-title">« bloc »<br>${b.title}</div>
+      <div class="bdd-drop" id="drop-${b.id}"></div>
+    `;
+    blocksZone.appendChild(el);
+    attachDropZone(el.querySelector('.bdd-drop'), 'bdd-pill', (pillId) => {
+      placement[pillId] = b.id;
+      repaint();
+    });
+  });
+
+  // Pool is also a drop zone (to return items)
+  attachDropZone(pool, 'bdd-pill', (pillId) => {
+    placement[pillId] = 'pool';
+    repaint();
+  });
+
+  function repaint() {
+    pool.innerHTML = '';
+    data.blocks.forEach(b => {
+      if (b.isMain) return;
+      const drop = document.getElementById('drop-' + b.id);
+      drop.innerHTML = '';
+    });
+    data.pills.forEach(p => {
+      const pill = document.createElement('div');
+      pill.className = 'pill';
+      pill.textContent = p.label;
+      attachDraggable(pill, p.id, 'bdd-pill');
+      if (placement[p.id] === 'pool') {
+        pool.appendChild(pill);
+      } else {
+        document.getElementById('drop-' + placement[p.id]).appendChild(pill);
+      }
+    });
+  }
+  repaint();
+
+  // Validate button
+  document.getElementById('validate-row').innerHTML =
+    `<button class="btn warn" id="bdd-validate">Valider l'assemblage</button>`;
+  document.getElementById('bdd-validate').onclick = () => {
+    let allGood = true;
+    let placedAnywhere = false;
+    data.pills.forEach(p => {
+      const target = placement[p.id];
+      if (target !== 'pool') placedAnywhere = true;
+      if (target !== p.block) allGood = false;
+    });
+    if (!placedAnywhere) {
+      showFeedback("Tu n'as rien placé ! Glisse au moins un composant.", false);
+      return;
+    }
+    if (allGood) {
+      showFeedback("Parfait ! La Pantoufle est correctement décomposée. <em>Dr Ramollo lève le pouce, son café renversé.</em>", true);
+      onExerciseSuccess('bdd');
+    } else {
+      // Count misplaced (placed somewhere wrong, not still in pool)
+      let errors = 0;
+      data.pills.forEach(p => {
+        if (placement[p.id] !== 'pool' && placement[p.id] !== p.block) errors++;
+      });
+      const word = errors === 1 ? 'erreur' : 'erreurs';
+      showFeedback(`Il y a <strong>${errors} ${word}</strong> dans ton assemblage. Relis bien la nature de chaque module et déplace les composants mal placés.`, false);
+    }
+  };
+}
+
+/* ============================================================
+   REQ EXERCISE
+   ============================================================ */
+function buildREQ() {
+  const data = EX_DATA.req;
+  const answers = {};
+
+  const body = document.getElementById('exercise-body');
+  body.innerHTML = `<div class="req-list" id="req-list"></div>`;
+  const list = body.querySelector('#req-list');
+
+  data.items.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'req-item';
+    row.innerHTML = `
+      <span class="req-label">R${i+1}</span>
+      <span class="req-text">${it.text}</span>
+      <div class="req-buttons">
+        <button class="req-btn" data-val="real" data-id="${it.id}">Vraie exigence</button>
+        <button class="req-btn" data-val="fake" data-id="${it.id}">Farfelue</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('.req-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const val = btn.dataset.val;
+    answers[id] = val;
+    const row = btn.closest('.req-item');
+    row.querySelectorAll('.req-btn').forEach(b => b.classList.remove('selected-real','selected-fake'));
+    btn.classList.add(val === 'real' ? 'selected-real' : 'selected-fake');
+  });
+
+  document.getElementById('validate-row').innerHTML =
+    `<button class="btn warn" id="req-validate">Valider mon tri</button>`;
+  document.getElementById('req-validate').onclick = () => {
+    if (Object.keys(answers).length < data.items.length) {
+      showFeedback("Il faut répondre pour CHAQUE exigence avant de valider.", false);
+      return;
+    }
+    let errors = 0;
+    data.items.forEach(it => {
+      const user = answers[it.id];
+      const expected = it.real ? 'real' : 'fake';
+      if (user !== expected) errors++;
+    });
+    if (errors === 0) {
+      showFeedback("Bravo ! Tu as séparé les vraies exigences des délires. Le mille-pattes te remercie (avec ses 1000 pieds).", true);
+      onExerciseSuccess('req');
+    } else {
+      const word = errors === 1 ? 'erreur' : 'erreurs';
+      showFeedback(`Il reste <strong>${errors} ${word}</strong> dans ton tri. Rappel : une vraie exigence est <em>vérifiable, technique, réaliste</em>. Reprends ta liste et corrige.`, false);
+    }
+  };
+}
+
+/* ============================================================
+   UC EXERCISE
+   ============================================================ */
+function buildUC() {
+  const data = EX_DATA.uc;
+  // placement: caseId -> 'system' (pool) | actorId | 'trash'
+  const placement = {};
+  data.cases.forEach(c => placement[c.id] = 'system');
+
+  const body = document.getElementById('exercise-body');
+
+  // Layout: left actor | system in middle | right actor + trash
+  body.innerHTML = `
+    <div class="uc-scene">
+      <div class="uc-actor">
+        <h4>ACTEUR</h4>
+        <div class="uc-actor-icon">${data.actors[0].icon}</div>
+        <div class="uc-actor-name">${data.actors[0].name}</div>
+        <div class="uc-drop-list" id="actor-${data.actors[0].id}"></div>
+      </div>
+      <div class="uc-system">
+        <h4>« système » Chat-Drone 3000</h4>
+        <div class="uc-pool" id="uc-pool"></div>
+      </div>
+      <div class="uc-actor">
+        <h4>ACTEUR</h4>
+        <div class="uc-actor-icon">${data.actors[1].icon}</div>
+        <div class="uc-actor-name">${data.actors[1].name}</div>
+        <div class="uc-drop-list" id="actor-${data.actors[1].id}"></div>
+      </div>
+    </div>
+    <div style="margin-top: 15px;">
+      <div class="uc-actor" style="max-width: 320px; margin: 0 auto;">
+        <h4>🗑 POUBELLE (cas absurdes)</h4>
+        <div class="uc-drop-list" id="actor-trash"></div>
+      </div>
+    </div>
+  `;
+
+  const pool = body.querySelector('#uc-pool');
+
+  // Drop zones
+  data.actors.forEach(a => {
+    attachDropZone(body.querySelector('#actor-' + a.id), 'uc-case', (caseId) => {
+      placement[caseId] = a.id;
+      repaint();
+    });
+  });
+  attachDropZone(body.querySelector('#actor-trash'), 'uc-case', (caseId) => {
+    placement[caseId] = 'trash';
+    repaint();
+  });
+  attachDropZone(pool, 'uc-case', (caseId) => {
+    placement[caseId] = 'system';
+    repaint();
+  });
+
+  function repaint() {
+    pool.innerHTML = '';
+    data.actors.forEach(a => document.getElementById('actor-' + a.id).innerHTML = '');
+    document.getElementById('actor-trash').innerHTML = '';
+    data.cases.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'uc-case';
+      el.textContent = c.label;
+      attachDraggable(el, c.id, 'uc-case');
+      if (placement[c.id] === 'system') pool.appendChild(el);
+      else if (placement[c.id] === 'trash') document.getElementById('actor-trash').appendChild(el);
+      else document.getElementById('actor-' + placement[c.id]).appendChild(el);
+    });
+  }
+  repaint();
+
+  document.getElementById('validate-row').innerHTML =
+    `<button class="btn warn" id="uc-validate">Valider les liaisons</button>`;
+  document.getElementById('uc-validate').onclick = () => {
+    let errors = 0;
+    let unplaced = 0;
+    data.cases.forEach(c => {
+      const user = placement[c.id];
+      if (user === 'system') unplaced++;
+      const expected = c.actor === null ? 'trash' : c.actor;
+      if (user !== expected) errors++;
+    });
+    if (unplaced > 0) {
+      showFeedback(`Il reste ${unplaced} cas non placés dans le système. Chaque cas doit aller à un acteur ou à la poubelle !`, false);
+      return;
+    }
+    if (errors === 0) {
+      showFeedback("Formidable ! Les acteurs sont bien reliés à leurs cas d'utilisation. <em>Le chat ronronne, le technicien aussi.</em>", true);
+      onExerciseSuccess('uc');
+    } else {
+      const word = errors === 1 ? 'erreur' : 'erreurs';
+      showFeedback(`Il y a <strong>${errors} ${word}</strong> de placement. Souviens-toi : un acteur est l'<em>utilisateur</em> du système. Et certains cas sont franchement absurdes — direction poubelle.`, false);
+    }
+  };
+}
+
+/* ============================================================
+   STM EXERCISE
+   ============================================================ */
+function buildSTM() {
+  const data = EX_DATA.stm;
+  // track: array of state ids in order (null for empty slots)
+  let track = Array(data.states.length).fill(null);
+
+  const body = document.getElementById('exercise-body');
+  body.innerHTML = `
+    <p style="font-family:'Caveat'; font-size: 20px; color: var(--ink-soft); margin-bottom: 12px;">
+      Place chaque état dans la bonne case, dans l'ordre chronologique :
+    </p>
+    <div class="stm-track" id="stm-track"></div>
+    <p style="font-family:'Caveat'; font-size: 20px; color: var(--ink-soft); margin: 14px 0 6px;">
+      👇 États à placer :
+    </p>
+    <div class="stm-pool" id="stm-pool"></div>
+  `;
+
+  const trackEl = body.querySelector('#stm-track');
+  const poolEl  = body.querySelector('#stm-pool');
+
+  // Build track slots
+  function buildTrack() {
+    trackEl.innerHTML = '';
+    for (let i = 0; i < data.states.length; i++) {
+      const zone = document.createElement('div');
+      zone.className = 'stm-zone';
+      const slot = document.createElement('div');
+      slot.className = 'stm-slot';
+      slot.style.minWidth = '120px';
+      slot.style.minHeight = '50px';
+      slot.style.border = '2px dashed var(--ink-soft)';
+      slot.style.borderRadius = '8px';
+      slot.style.padding = '6px';
+      slot.style.display = 'flex';
+      slot.style.alignItems = 'center';
+      slot.style.justifyContent = 'center';
+      slot.style.background = 'rgba(0,0,0,0.04)';
+      slot.dataset.slotIndex = i;
+      attachDropZone(slot, 'stm-state', (stateId) => {
+        // Remove stateId from wherever it is
+        const currIdx = track.indexOf(stateId);
+        if (currIdx !== -1) track[currIdx] = null;
+        // Place in this slot (swap if occupied)
+        if (track[i]) {
+          if (currIdx !== -1) track[currIdx] = track[i];
+        }
+        track[i] = stateId;
+        repaint();
+      });
+      zone.appendChild(slot);
+      if (i < data.states.length - 1) {
+        const arrow = document.createElement('span');
+        arrow.className = 'stm-arrow';
+        arrow.textContent = '→';
+        zone.appendChild(arrow);
+      }
+      trackEl.appendChild(zone);
+    }
+    // Pool also a drop zone (return)
+    attachDropZone(poolEl, 'stm-state', (stateId) => {
+      const idx = track.indexOf(stateId);
+      if (idx !== -1) track[idx] = null;
+      repaint();
+    });
+  }
+
+  function stateEl(state) {
+    const el = document.createElement('div');
+    el.className = 'stm-state';
+    el.textContent = state.label;
+    attachDraggable(el, state.id, 'stm-state');
+    return el;
+  }
+
+  function repaint() {
+    // Fill slots
+    trackEl.querySelectorAll('.stm-slot').forEach((slot, i) => {
+      slot.innerHTML = '';
+      const sid = track[i];
+      if (sid) {
+        const st = data.states.find(s => s.id === sid);
+        slot.appendChild(stateEl(st));
+      }
+    });
+    // Fill pool with remaining
+    poolEl.innerHTML = '';
+    data.states.forEach(s => {
+      if (!track.includes(s.id)) poolEl.appendChild(stateEl(s));
+    });
+  }
+
+  buildTrack();
+  repaint();
+
+  document.getElementById('validate-row').innerHTML =
+    `<button class="btn warn" id="stm-validate">Valider le cycle de Gaston</button>`;
+  document.getElementById('stm-validate').onclick = () => {
+    if (track.includes(null)) {
+      showFeedback("Toutes les cases doivent être remplies pour valider !", false);
+      return;
+    }
+    let errors = 0;
+    track.forEach((sid, i) => {
+      const st = data.states.find(s => s.id === sid);
+      if (st.order !== i) errors++;
+    });
+    if (errors === 0) {
+      showFeedback("Superbe ! Tu as modélisé la crise existentielle de Gaston avec brio. <em>Il pleure (de joie ?).</em>", true);
+      onExerciseSuccess('stm');
+    } else {
+      const word = errors === 1 ? 'état mal placé' : 'états mal placés';
+      showFeedback(`Il y a <strong>${errors} ${word}</strong>. Repense au cycle : un grille-pain dort → on met du pain → il chauffe → ça peut mal tourner → c'est fini.`, false);
+    }
+  };
+}
+
+/* ============================================================
+   IBD EXERCISE
+   ============================================================ */
+function buildIBD() {
+  const data = EX_DATA.ibd;
+  const answers = {};
+
+  const body = document.getElementById('exercise-body');
+  body.innerHTML = `
+    <p style="font-family:'Caveat'; font-size: 20px; color: var(--ink-soft); margin-bottom: 16px;">
+      Pour chaque flux émis par un bloc, choisis <strong>vers quel bloc</strong> il est envoyé.
+    </p>
+    <div id="ibd-pairs"></div>
+  `;
+
+  const pairsEl = body.querySelector('#ibd-pairs');
+
+  data.flows.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'ibd-pair';
+    row.dataset.flowId = f.id;
+    const options = ['<option value="">— choisir —</option>']
+      .concat(data.blocks
+        .filter(b => b !== f.from)
+        .map(b => `<option value="${b}">${b}</option>`))
+      .join('');
+    row.innerHTML = `
+      <div class="ibd-in">${f.from}</div>
+      <span class="ibd-arrow">→</span>
+      <div style="flex:1;">
+        <div class="ibd-flow-label">flux : ${f.signal}</div>
+        <select data-flow="${f.id}">${options}</select>
+      </div>
+    `;
+    pairsEl.appendChild(row);
+  });
+
+  pairsEl.addEventListener('change', e => {
+    if (e.target.tagName === 'SELECT') {
+      answers[e.target.dataset.flow] = e.target.value;
+    }
+  });
+
+  document.getElementById('validate-row').innerHTML =
+    `<button class="btn warn" id="ibd-validate">Connecter les flux</button>`;
+  document.getElementById('ibd-validate').onclick = () => {
+    let complete = true;
+    data.flows.forEach(f => { if (!answers[f.id]) complete = false; });
+    if (!complete) {
+      showFeedback("Connecte TOUS les flux avant de valider (sinon, drame piquant).", false);
+      return;
+    }
+    let errors = 0;
+    data.flows.forEach(f => {
+      if (answers[f.id] !== f.correct) errors++;
+    });
+    if (errors === 0) {
+      showFeedback("Génial ! Les flux sont correctement connectés. <em>Le hérisson reçoit son câlin sans douleur.</em> 🦔💚", true);
+      onExerciseSuccess('ibd');
+    } else {
+      const word = errors === 1 ? 'flux mal connecté' : 'flux mal connectés';
+      showFeedback(`Il y a <strong>${errors} ${word}</strong>. Conseil : suis la logique — qui détecte → qui décide → qui agit ?`, false);
+    }
+  };
+}
+
+/* ============================================================
+   FORMAL SysML DIAGRAMS — shown on mission success
+   ============================================================ */
+function renderFormalSection(missionId) {
+  const slot = document.getElementById('formal-slot');
+  if (!slot) return;
+  const data = FORMAL_DIAGRAMS[missionId];
+  if (!data) return;
+  slot.innerHTML = `
+    <div class="formal-section">
+      <div class="formal-title">${data.title}</div>
+      <div class="formal-caption">${data.caption}</div>
+      <div class="formal-svg-wrap">${data.svg}</div>
+      <div class="formal-explain">${data.explain}</div>
+    </div>
+  `;
+}
+
+const FORMAL_DIAGRAMS = {
+  /* ----- BDD ----- */
+  bdd: {
+    title: '📐 Le diagramme bdd officiel de la Pantoufle',
+    caption: 'Voici comment un ingénieur dessine ce système dans la vraie notation SysML.',
+    svg: `
+<svg viewBox="0 0 700 290" xmlns="http://www.w3.org/2000/svg" font-family="Special Elite, monospace">
+  <!-- Diagram label -->
+  <text x="14" y="18" font-size="11" fill="#4a382c">bdd [Système] Pantoufle [Décomposition]</text>
+  <!-- Main block -->
+  <rect x="275" y="30" width="150" height="60" fill="#ffcc2a" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="52" text-anchor="middle" font-size="12" fill="#2a1d16">«block»</text>
+  <text x="350" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Pantoufle</text>
+  <!-- Composition tree -->
+  <line x1="350" y1="90" x2="350" y2="102" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="350,102 360,114 350,126 340,114" fill="#2a1d16"/>
+  <line x1="350" y1="126" x2="350" y2="148" stroke="#2a1d16" stroke-width="2"/>
+  <line x1="120" y1="148" x2="580" y2="148" stroke="#2a1d16" stroke-width="2"/>
+  <line x1="120" y1="148" x2="120" y2="170" stroke="#2a1d16" stroke-width="2"/>
+  <line x1="350" y1="148" x2="350" y2="170" stroke="#2a1d16" stroke-width="2"/>
+  <line x1="580" y1="148" x2="580" y2="170" stroke="#2a1d16" stroke-width="2"/>
+  <!-- Sub-block 1 -->
+  <g transform="translate(35, 170)">
+    <rect width="170" height="100" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="85" y="20" text-anchor="middle" font-size="12" fill="#2a1d16">«block»</text>
+    <text x="85" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Module Anti-Gravité</text>
+    <line x1="0" y1="55" x2="170" y2="55" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="10" y="73" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- bobineGrav: Bobine</text>
+    <text x="10" y="91" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- stab: Stabilisateur</text>
+  </g>
+  <!-- Sub-block 2 -->
+  <g transform="translate(265, 170)">
+    <rect width="170" height="100" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="85" y="20" text-anchor="middle" font-size="12" fill="#2a1d16">«block»</text>
+    <text x="85" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Module Confort</text>
+    <line x1="0" y1="55" x2="170" y2="55" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="10" y="73" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- semelle: NuageMou</text>
+    <text x="10" y="91" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- chauffeur: ChauffeOrteils</text>
+  </g>
+  <!-- Sub-block 3 -->
+  <g transform="translate(495, 170)">
+    <rect width="170" height="100" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="85" y="20" text-anchor="middle" font-size="12" fill="#2a1d16">«block»</text>
+    <text x="85" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Module Décoratif</text>
+    <line x1="0" y1="55" x2="170" y2="55" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="10" y="73" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- pompon: PomponLumineux</text>
+    <text x="10" y="91" font-family="Kalam, cursive" font-size="12" fill="#4a382c">- etiq: TopSecret</text>
+  </g>
+</svg>`,
+    explain: `<strong>À retenir :</strong> Le losange noir <strong>◆</strong> indique une <em>composition</em> — la Pantoufle EST COMPOSÉE de ces 3 modules. Le mot entre guillemets <strong>«block»</strong> est un <em>stéréotype</em> qui précise la nature de la boîte. La barre horizontale dans la boîte sépare le nom du compartiment des attributs (ex : <em>- bobineGrav: Bobine</em>).`
+  },
+
+  /* ----- REQ ----- */
+  req: {
+    title: "📐 Le diagramme req officiel du Réveil",
+    caption: "Chaque exigence valide devient un bloc avec un identifiant et un énoncé.",
+    svg: `
+<svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" font-family="Special Elite, monospace">
+  <text x="14" y="18" font-size="11" fill="#4a382c">req [Système] Réveil_Blagues_Pourries [Exigences]</text>
+  <!-- R1 -->
+  <g transform="translate(20, 30)">
+    <rect width="320" height="160" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="160" y="22" text-anchor="middle" font-size="12" fill="#2a1d16">«requirement»</text>
+    <text x="160" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Réveil_Heure</text>
+    <line x1="0" y1="56" x2="320" y2="56" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="14" y="78" font-family="Kalam, cursive" font-size="13" fill="#4a382c">id = "R1"</text>
+    <text x="14" y="100" font-family="Kalam, cursive" font-size="13" fill="#4a382c">text = "Le réveil doit sonner</text>
+    <text x="14" y="118" font-family="Kalam, cursive" font-size="13" fill="#4a382c">à l'heure programmée par</text>
+    <text x="14" y="136" font-family="Kalam, cursive" font-size="13" fill="#4a382c">l'utilisateur."</text>
+  </g>
+  <!-- R2 -->
+  <g transform="translate(360, 30)">
+    <rect width="320" height="160" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="160" y="22" text-anchor="middle" font-size="12" fill="#2a1d16">«requirement»</text>
+    <text x="160" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Blagues_Pourries</text>
+    <line x1="0" y1="56" x2="320" y2="56" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="14" y="78" font-family="Kalam, cursive" font-size="13" fill="#4a382c">id = "R2"</text>
+    <text x="14" y="100" font-family="Kalam, cursive" font-size="13" fill="#4a382c">text = "Le réveil doit raconter</text>
+    <text x="14" y="118" font-family="Kalam, cursive" font-size="13" fill="#4a382c">au minimum 3 blagues pourries</text>
+    <text x="14" y="136" font-family="Kalam, cursive" font-size="13" fill="#4a382c">par matin."</text>
+  </g>
+  <!-- R3 -->
+  <g transform="translate(20, 210)">
+    <rect width="320" height="160" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="160" y="22" text-anchor="middle" font-size="12" fill="#2a1d16">«requirement»</text>
+    <text x="160" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Autonomie_Pile</text>
+    <line x1="0" y1="56" x2="320" y2="56" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="14" y="78" font-family="Kalam, cursive" font-size="13" fill="#4a382c">id = "R3"</text>
+    <text x="14" y="100" font-family="Kalam, cursive" font-size="13" fill="#4a382c">text = "Le réveil doit fonctionner</text>
+    <text x="14" y="118" font-family="Kalam, cursive" font-size="13" fill="#4a382c">sur piles AA, autonomie</text>
+    <text x="14" y="136" font-family="Kalam, cursive" font-size="13" fill="#4a382c">≥ 6 mois."</text>
+  </g>
+  <!-- R4 -->
+  <g transform="translate(360, 210)">
+    <rect width="320" height="160" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="160" y="22" text-anchor="middle" font-size="12" fill="#2a1d16">«requirement»</text>
+    <text x="160" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Volume_Sonore</text>
+    <line x1="0" y1="56" x2="320" y2="56" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="14" y="78" font-family="Kalam, cursive" font-size="13" fill="#4a382c">id = "R4"</text>
+    <text x="14" y="100" font-family="Kalam, cursive" font-size="13" fill="#4a382c">text = "Le volume sonore</text>
+    <text x="14" y="118" font-family="Kalam, cursive" font-size="13" fill="#4a382c">doit être réglable entre</text>
+    <text x="14" y="136" font-family="Kalam, cursive" font-size="13" fill="#4a382c">0 et 70 dB."</text>
+  </g>
+</svg>`,
+    explain: `<strong>À retenir :</strong> Une exigence officielle se présente toujours avec le stéréotype <strong>«requirement»</strong>, un <strong>id</strong> unique (R1, R2…) et un <strong>text</strong> qui décrit précisément ce que le système DOIT faire. Une bonne exigence est <em>vérifiable</em> : on peut tester si elle est respectée ou non.`
+  },
+
+  /* ----- UC ----- */
+  uc: {
+    title: "📐 Le diagramme uc officiel du Chat-Drone",
+    caption: "Les acteurs sont à l'extérieur ; les cas d'utilisation sont des ovales à l'intérieur du système.",
+    svg: `
+<svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" font-family="Special Elite, monospace">
+  <text x="14" y="18" font-size="11" fill="#4a382c">uc [Système] Chat-Drone [Cas d'utilisation]</text>
+  <!-- Left actor: Cat -->
+  <g transform="translate(40, 100)">
+    <circle cx="30" cy="20" r="14" fill="none" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="30" y1="34" x2="30" y2="80" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="30" y1="50" x2="10" y2="65" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="30" y1="50" x2="50" y2="65" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="30" y1="80" x2="14" y2="105" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="30" y1="80" x2="46" y2="105" stroke="#2a1d16" stroke-width="2"/>
+    <text x="30" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Le Chat 🐈</text>
+  </g>
+  <!-- Right actor: Tech -->
+  <g transform="translate(580, 100)">
+    <circle cx="40" cy="20" r="14" fill="none" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="40" y1="34" x2="40" y2="80" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="40" y1="50" x2="20" y2="65" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="40" y1="50" x2="60" y2="65" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="40" y1="80" x2="24" y2="105" stroke="#2a1d16" stroke-width="2"/>
+    <line x1="40" y1="80" x2="56" y2="105" stroke="#2a1d16" stroke-width="2"/>
+    <text x="40" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Technicien 🧑‍🔧</text>
+  </g>
+  <!-- System box -->
+  <rect x="160" y="35" width="380" height="305" fill="#fff" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="55" text-anchor="middle" font-size="12" fill="#2a1d16">«system»</text>
+  <text x="350" y="76" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a1d16">Chat-Drone 3000</text>
+  <line x1="160" y1="86" x2="540" y2="86" stroke="#2a1d16" stroke-width="1" stroke-dasharray="3,3"/>
+  <!-- Use cases -->
+  <ellipse cx="350" cy="120" rx="130" ry="22" fill="#ffb3c1" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="125" text-anchor="middle" font-size="13" fill="#2a1d16">Recevoir des croquettes</text>
+  <ellipse cx="350" cy="180" rx="130" ry="22" fill="#ffb3c1" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="185" text-anchor="middle" font-size="13" fill="#2a1d16">Miauler pour commander</text>
+  <ellipse cx="350" cy="250" rx="130" ry="22" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="255" text-anchor="middle" font-size="13" fill="#2a1d16">Recharger la batterie</text>
+  <ellipse cx="350" cy="310" rx="130" ry="22" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="350" y="315" text-anchor="middle" font-size="13" fill="#2a1d16">Mettre à jour le logiciel</text>
+  <!-- Lines: cat to top 2 -->
+  <line x1="100" y1="140" x2="220" y2="120" stroke="#2a1d16" stroke-width="1.5"/>
+  <line x1="100" y1="140" x2="220" y2="180" stroke="#2a1d16" stroke-width="1.5"/>
+  <!-- Lines: tech to bottom 2 -->
+  <line x1="610" y1="140" x2="480" y2="250" stroke="#2a1d16" stroke-width="1.5"/>
+  <line x1="610" y1="140" x2="480" y2="310" stroke="#2a1d16" stroke-width="1.5"/>
+</svg>`,
+    explain: `<strong>À retenir :</strong> Le rectangle représente la <em>frontière du système</em> (ce qu'on conçoit). Les <strong>acteurs</strong> (👤) sont à l'extérieur — ce sont des humains, des animaux ou d'autres systèmes qui interagissent. Les <strong>cas d'utilisation</strong> sont des ovales à l'intérieur. Une simple ligne relie chaque acteur aux cas qu'il déclenche.`
+  },
+
+  /* ----- STM ----- */
+  stm: {
+    title: "📐 Le diagramme stm officiel de Gaston",
+    caption: "Le cycle de vie d'un système, état par état, avec les événements qui déclenchent les transitions.",
+    svg: `
+<svg viewBox="0 0 920 180" xmlns="http://www.w3.org/2000/svg" font-family="Special Elite, monospace">
+  <text x="14" y="18" font-size="11" fill="#4a382c">stm [Système] Gaston [Cycle de vie]</text>
+  <!-- Initial state -->
+  <circle cx="20" cy="100" r="9" fill="#2a1d16"/>
+  <!-- Arrow ● → S1 -->
+  <line x1="29" y1="100" x2="55" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="60,100 52,96 52,104" fill="#2a1d16"/>
+  <!-- S1 Endormi -->
+  <rect x="60" y="70" width="130" height="60" rx="14" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="125" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Endormi</text>
+  <text x="125" y="118" text-anchor="middle" font-size="12" fill="#2a1d16">😴</text>
+  <!-- Arrow S1 → S2 -->
+  <text x="205" y="92" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">pain inséré</text>
+  <line x1="190" y1="100" x2="215" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="220,100 212,96 212,104" fill="#2a1d16"/>
+  <!-- S2 Surpris -->
+  <rect x="220" y="70" width="130" height="60" rx="14" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="285" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Surpris</text>
+  <text x="285" y="118" text-anchor="middle" font-size="12" fill="#2a1d16">😲</text>
+  <!-- Arrow S2 → S3 -->
+  <text x="365" y="92" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">chauffe</text>
+  <line x1="350" y1="100" x2="375" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="380,100 372,96 372,104" fill="#2a1d16"/>
+  <!-- S3 Enthousiaste -->
+  <rect x="380" y="70" width="130" height="60" rx="14" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="445" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Enthousiaste</text>
+  <text x="445" y="118" text-anchor="middle" font-size="12" fill="#2a1d16">🤩</text>
+  <!-- Arrow S3 → S4 -->
+  <text x="525" y="92" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">trop grillé</text>
+  <line x1="510" y1="100" x2="535" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="540,100 532,96 532,104" fill="#2a1d16"/>
+  <!-- S4 Vexé -->
+  <rect x="540" y="70" width="130" height="60" rx="14" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="605" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Vexé</text>
+  <text x="605" y="118" text-anchor="middle" font-size="12" fill="#2a1d16">😤</text>
+  <!-- Arrow S4 → S5 -->
+  <text x="685" y="92" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">fin du cycle</text>
+  <line x1="670" y1="100" x2="695" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="700,100 692,96 692,104" fill="#2a1d16"/>
+  <!-- S5 Déprimé -->
+  <rect x="700" y="70" width="130" height="60" rx="14" fill="#a9d6e5" stroke="#2a1d16" stroke-width="2"/>
+  <text x="765" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Déprimé</text>
+  <text x="765" y="118" text-anchor="middle" font-size="12" fill="#2a1d16">😔</text>
+  <!-- Arrow S5 → final -->
+  <line x1="830" y1="100" x2="860" y2="100" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="865,100 857,96 857,104" fill="#2a1d16"/>
+  <!-- Final state -->
+  <circle cx="880" cy="100" r="11" fill="none" stroke="#2a1d16" stroke-width="2"/>
+  <circle cx="880" cy="100" r="6" fill="#2a1d16"/>
+</svg>`,
+    explain: `<strong>À retenir :</strong> Le <strong>rond plein noir</strong> (●) est l'<em>état initial</em>. La <strong>cible</strong> (⊙) est l'<em>état final</em>. Chaque <em>état</em> est un rectangle aux coins arrondis. Les <strong>flèches</strong> sont des <em>transitions</em> ; le texte au-dessus de chaque flèche est l'<strong>événement</strong> qui déclenche le changement d'état.`
+  },
+
+  /* ----- IBD ----- */
+  ibd: {
+    title: "📐 Le diagramme ibd officiel du Distributeur",
+    caption: "Comment les blocs internes sont reliés et ce qui circule entre eux.",
+    svg: `
+<svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg" font-family="Special Elite, monospace">
+  <text x="14" y="18" font-size="11" fill="#4a382c">ibd [Système] Distributeur_Câlins [Connexions internes]</text>
+  <!-- Outer system frame -->
+  <rect x="10" y="32" width="900" height="170" fill="none" stroke="#2a1d16" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="20" y="52" font-size="11" fill="#4a382c">«system» Distributeur_Câlins</text>
+
+  <!-- Block 1: Détecteur -->
+  <g transform="translate(30, 90)">
+    <rect width="170" height="80" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="85" y="22" text-anchor="middle" font-size="11" fill="#2a1d16">«block»</text>
+    <text x="85" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Détecteur</text>
+    <text x="85" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Hérisson</text>
+    <rect x="165" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+  </g>
+  <!-- Flow 1 -->
+  <text x="225" y="120" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">{présence}</text>
+  <line x1="205" y1="135" x2="245" y2="135" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="250,135 242,131 242,139" fill="#2a1d16"/>
+
+  <!-- Block 2: Calculateur -->
+  <g transform="translate(250, 90)">
+    <rect width="200" height="80" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="100" y="22" text-anchor="middle" font-size="11" fill="#2a1d16">«block»</text>
+    <text x="100" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Calculateur</text>
+    <text x="100" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Câlin Sécurisé</text>
+    <rect x="-5" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+    <rect x="195" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+  </g>
+  <!-- Flow 2 -->
+  <text x="475" y="120" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">{ordre câlin}</text>
+  <line x1="455" y1="135" x2="495" y2="135" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="500,135 492,131 492,139" fill="#2a1d16"/>
+
+  <!-- Block 3: Bras -->
+  <g transform="translate(500, 90)">
+    <rect width="180" height="80" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="90" y="22" text-anchor="middle" font-size="11" fill="#2a1d16">«block»</text>
+    <text x="90" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Bras Robotique</text>
+    <text x="90" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Tendre</text>
+    <rect x="-5" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+    <rect x="175" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+  </g>
+  <!-- Flow 3 -->
+  <text x="705" y="120" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">{mouvement</text>
+  <text x="705" y="135" text-anchor="middle" font-family="Kalam, cursive" font-size="13" fill="#ff3d3d">enveloppant}</text>
+  <line x1="685" y1="150" x2="725" y2="150" stroke="#2a1d16" stroke-width="2"/>
+  <polygon points="730,150 722,146 722,154" fill="#2a1d16"/>
+
+  <!-- Block 4: Coussin -->
+  <g transform="translate(730, 90)">
+    <rect width="170" height="80" fill="#f4e9d0" stroke="#2a1d16" stroke-width="2"/>
+    <text x="85" y="22" text-anchor="middle" font-size="11" fill="#2a1d16">«block»</text>
+    <text x="85" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Coussin Anti-</text>
+    <text x="85" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1d16">Piquants</text>
+    <rect x="-5" y="35" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(20, 188)">
+    <rect x="0" y="-5" width="10" height="10" fill="#ffcc2a" stroke="#2a1d16" stroke-width="1.5"/>
+    <text x="18" y="4" font-family="Kalam, cursive" font-size="12" fill="#4a382c">port</text>
+    <text x="80" y="4" font-family="Kalam, cursive" font-size="12" fill="#ff3d3d">{flux}</text>
+    <text x="135" y="4" font-family="Kalam, cursive" font-size="12" fill="#4a382c">information ou matière qui circule</text>
+  </g>
+</svg>`,
+    explain: `<strong>À retenir :</strong> Les petits carrés jaunes sur les bords des blocs sont des <strong>ports</strong> — c'est par eux que les flux entrent et sortent. Les flèches montrent les <strong>flux</strong> (entre accolades, ex : <em>{présence}</em>) qui peuvent être de la <em>matière</em>, de l'<em>énergie</em>, ou de l'<em>information</em>. Le rectangle pointillé représente la frontière du système.`
+  }
+};
+
+/* ============================================================
+   VERIFICATION QUESTIONS — gate to next mission
+   ============================================================ */
+const VERIFICATION = {
+  bdd: {
+    question: "Sur le diagramme bdd, que signifie le losange noir ◆ situé sous la Pantoufle ?",
+    choices: [
+      "La Pantoufle est composée de ces 3 modules (relation de composition)",
+      "La Pantoufle déteste profondément ces modules",
+      "Un événement qui déclenche une transition d'état",
+      "Une exigence du client à respecter absolument"
+    ],
+    correct: 0,
+    success: "✓ Exact ! Le losange noir ◆ indique une <strong>composition</strong> : la Pantoufle EST CONSTITUÉE DE ces sous-blocs.",
+    fail: "✗ Pas tout à fait. Relis l'encadré jaune : ◆ = composition. La Pantoufle est <em>composée de</em> ses 3 modules."
+  },
+  req: {
+    question: "Pourquoi écrit-on «requirement» entre guillemets au-dessus du nom dans chaque boîte ?",
+    choices: [
+      "C'est un stéréotype qui indique que la boîte représente une exigence",
+      "C'est le nom de l'auteur du document",
+      "C'est le nom du fabricant du réveil",
+      "C'est juste une décoration optionnelle"
+    ],
+    correct: 0,
+    success: "✓ Parfait ! «requirement» est un <strong>stéréotype</strong> qui précise la nature de la boîte (ici : une exigence). On a aussi vu «block» dans le diagramme bdd.",
+    fail: "✗ Non. Les guillemets «...» encadrent un <em>stéréotype</em>, qui dit ce que représente la boîte. Ici : une exigence."
+  },
+  uc: {
+    question: "Pourquoi le Chat 🐈 est-il dessiné EN DEHORS du grand rectangle système ?",
+    choices: [
+      "Parce qu'il est un acteur, c'est-à-dire un utilisateur externe au système",
+      "Parce qu'il a peur des rectangles",
+      "Parce qu'il n'a pas le droit d'entrer dans le bureau",
+      "Parce que le Chat est un état initial"
+    ],
+    correct: 0,
+    success: "✓ Bravo ! Les <strong>acteurs sont toujours à l'extérieur</strong> du système. Le rectangle représente la frontière de ce qu'on conçoit.",
+    fail: "✗ Non. Les acteurs sont à l'extérieur car ils <em>utilisent</em> le système depuis dehors — ils n'en font pas partie."
+  },
+  stm: {
+    question: "Que représente le rond plein noir ● au tout début du diagramme stm de Gaston ?",
+    choices: [
+      "L'état initial du système (le point de départ obligatoire)",
+      "Le bouton ON/OFF du grille-pain",
+      "Le pain qu'il faut insérer dans la fente",
+      "Une exigence très importante du cahier des charges"
+    ],
+    correct: 0,
+    success: "✓ Excellent ! Le ● est l'<strong>état initial</strong>. Tout diagramme stm commence par ce rond plein, qui indique par où démarre le cycle.",
+    fail: "✗ Non. Le rond plein ● indique simplement où <em>commence</em> le cycle de vie du système. C'est l'état initial."
+  },
+  ibd: {
+    question: "Que représentent les petits carrés jaunes situés sur les bords des blocs ?",
+    choices: [
+      "Des ports : les points par où entrent et sortent les flux",
+      "Des vis pour démonter le distributeur",
+      "Des bonbons offerts au hérisson",
+      "Des exigences techniques minuscules"
+    ],
+    correct: 0,
+    success: "✓ Bien vu ! Les <strong>ports</strong> sont les points d'entrée et de sortie des flux d'un bloc. Les flèches qui les relient transportent matière, énergie ou information.",
+    fail: "✗ Non. Les carrés jaunes sont des <strong>ports</strong> : c'est par eux que passent les flux entre blocs."
+  }
+};
+
+function renderVerificationQuestion(missionId) {
+  const data = VERIFICATION[missionId];
+  const formalSection = document.querySelector('.formal-section');
+  if (!formalSection || !data) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'verification';
+  wrap.innerHTML = `
+    <div class="verif-badge">🧪 Question de validation</div>
+    <div class="verif-question">${data.question}</div>
+    <div class="verif-choices">
+      ${data.choices.map((c, i) => `
+        <button class="verif-choice" data-verif-idx="${i}">${c}</button>
+      `).join('')}
+    </div>
+    <div class="verif-feedback" id="verif-feedback"></div>
+  `;
+  formalSection.appendChild(wrap);
+
+  wrap.querySelectorAll('.verif-choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      handleVerificationAnswer(missionId, +btn.dataset.verifIdx, btn);
+    });
+  });
+}
+
+function handleVerificationAnswer(missionId, idx, btn) {
+  const data = VERIFICATION[missionId];
+  const fb = document.getElementById('verif-feedback');
+  if (idx === data.correct) {
+    fb.className = 'verif-feedback good';
+    fb.innerHTML = data.success;
+    // Lock all answers (no color marking — just disable)
+    document.querySelectorAll('.verif-choice').forEach(b => { b.disabled = true; });
+    // Mission is now FULLY complete: save progress and reveal next button
+    completeMission(missionId);
+  } else {
+    btn.disabled = true;
+    fb.className = 'verif-feedback bad';
+    fb.innerHTML = "Ce n'est pas la bonne réponse. Relis le diagramme et l'encadré jaune <em>« À retenir »</em>, puis essaie une autre option.";
+  }
+}
+
+/* ============================================================
+   FEEDBACK & COMPLETION
+   ============================================================ */
+function showFeedback(msg, good) {
+  const el = document.getElementById('feedback');
+  el.className = 'feedback visible ' + (good ? 'good' : 'bad');
+  el.innerHTML = msg;
+  if (good) confettiBurst();
+}
+
+function onExerciseSuccess(id) {
+  // The absurd exercise is validated. Now show the official diagram + verification question.
+  // The "Mission suivante" button is NOT shown until verification is correct.
+  document.getElementById('validate-row').innerHTML = '';
+  renderFormalSection(id);
+  renderVerificationQuestion(id);
+  // Smooth-scroll so the student sees what comes next
+  setTimeout(() => {
+    const sec = document.querySelector('.formal-section');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 250);
+}
+
+function completeMission(id) {
+  // Called only when both the absurd exercise AND the verification question are correct.
+  progress.done[id] = true;
+  saveProgress();
+  const row = document.getElementById('validate-row');
+  row.innerHTML = '';
+  const idx = MISSIONS.findIndex(m => m.id === id);
+  if (idx < MISSIONS.length - 1) {
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn success';
+    nextBtn.textContent = '→ Mission suivante';
+    nextBtn.onclick = () => goToMission(MISSIONS[idx + 1].id);
+    row.appendChild(nextBtn);
+  } else {
+    const endBtn = document.createElement('button');
+    endBtn.className = 'btn success';
+    endBtn.textContent = '🏆 Voir le diplôme';
+    endBtn.onclick = () => showScreen('screen-victory');
+    row.appendChild(endBtn);
+  }
+  const mapBtn = document.createElement('button');
+  mapBtn.className = 'btn secondary';
+  mapBtn.textContent = 'Carte des missions';
+  mapBtn.onclick = goToMap;
+  row.appendChild(mapBtn);
+  // Auto-scroll to the buttons so the student sees the next step
+  setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  // Final confetti for completing the verification too
+  confettiBurst();
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+function confettiBurst() {
+  const colors = ['#ff3d3d','#ffcc2a','#4caf50','#a9d6e5','#ffb3c1','#8dd3bb'];
+  for (let i = 0; i < 36; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = (Math.random() * 100) + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3200);
+  }
+}
+
+/* ============================================================
+   INIT — global click delegation (works even if DOM is rebuilt)
+   ============================================================ */
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  try {
+    if (action === 'start' || action === 'map') goToMap();
+    else if (action === 'reset') resetProgress();
+  } catch(err) {
+    console.error('Action error:', action, err);
+    alert('Erreur : ' + err.message);
+  }
+});
+
+// Initial render
+try {
+  renderMissions();
+} catch(err) {
+  console.error('renderMissions error:', err);
+}
+
+</script>
+</body>
+</html>
